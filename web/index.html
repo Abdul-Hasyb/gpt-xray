@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPT X-Ray, a small GPT you can look inside</title>
+<meta name="claude:search" content="A tiny GPT language model trained from scratch on old children's books, running in the browser. It writes a story from your opening line; pick any word to see the odds it gave each next word, where its attention heads looked, and its guess after each layer. Also compares it with word counting and shows what each head does. White page with black text; it can also be black or violet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Noto+Nastaliq+Urdu&display=swap">
+<script>try{var t=new URLSearchParams(location.search).get('theme');if(t=='dark'||t=='color'){document.documentElement.dataset.theme=t;addEventListener('DOMContentLoaded',function(){var h=document.getElementById('home');if(h&&h.getAttribute('href').indexOf('..')==0)h.href='../index.html?theme='+t})}}catch(e){}</script>
+<style>
+:root{color-scheme:light;--ground:#ffffff;--deep:#f2f2f2;--panel:#f7f7f7;--hover:#e6e6e6;--rule:#e3e3e3;--line:#cccccc;--tag:#ebebeb;--edge:#8a8a8a;--soft:#525252;--ink:#000000;--accent:#000000;--on-accent:#ffffff;--accent-2:#6b6b6b;--accent-3:#333333;--col:#4d4d4d;--bar:#0000001a;--bar-hi:#00000040;--mark:#00000014;--col-tint:#0000000a;--row-tint:#0000001f;--on-cond:#ffffff;--conds:#000000,#555555,#333333,#6e6e6e,#444444;--scale:#ffffff,#dfdfdf,#c0c0c0,#a2a2a2,#858585,#696969,#4e4e4e,#353535,#1e1e1e,#000000}
+:root[data-theme=dark]{color-scheme:dark;--ground:#000000;--deep:#171717;--panel:#0f0f0f;--hover:#2e2e2e;--rule:#2b2b2b;--line:#3d3d3d;--tag:#262626;--edge:#666666;--soft:#b3b3b3;--ink:#ffffff;--accent:#ffffff;--on-accent:#000000;--accent-2:#9e9e9e;--accent-3:#d9d9d9;--col:#c4c4c4;--bar:#9e9e9e40;--bar-hi:#ffffff4d;--mark:#ffffff33;--col-tint:#ffffff14;--row-tint:#9e9e9e33;--on-cond:#000000;--conds:#ffffff,#bdbdbd,#8c8c8c,#e0e0e0,#a6a6a6;--scale:#000000,#1e1e1e,#353535,#4e4e4e,#696969,#858585,#a2a2a2,#c0c0c0,#dfdfdf,#ffffff}
+:root[data-theme=color]{color-scheme:dark;--ground:#440154;--deep:#2c0038;--panel:#390047;--hover:#5a2470;--rule:#5a2a6d;--line:#6d3a80;--tag:#4a1460;--edge:#8d5aa0;--soft:#dfc8e8;--ink:#fcf6ff;--accent:#fde725;--on-accent:#2c0038;--accent-2:#26a39d;--accent-3:#5ec962;--col:#7fe0d8;--bar:#26a39d55;--bar-hi:#fde72588;--mark:#fde72533;--col-tint:#fde72514;--row-tint:#26a39d33;--on-cond:#2c0038;--conds:#fde725,#7fe0d8,#b5de2b,#f4a6ff,#ffb86b;--scale:#440154,#482878,#3e4989,#31688e,#26828e,#1f9e89,#35b779,#6ece58,#b5de2b,#fde725}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.55 "Hubot Sans",system-ui,sans-serif;overflow-x:clip}
+main,header,footer{padding-inline:max(5vw,20px,calc(50vw - 600px))}
+h1,h2{margin:0;font-weight:800;font-stretch:118%;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,50px)}h2{font-size:clamp(25px,2.6vw,34px)}
+h3{margin:0 0 10px;font-size:17px;font-weight:700;font-stretch:110%}
+p{margin:0;max-width:62ch;text-wrap:pretty}a{color:inherit;text-underline-offset:4px}
+small{display:block;font-size:14.5px;line-height:1.5;color:var(--soft)}
+button{font:inherit;min-height:44px;padding:0 16px;border:2px solid var(--edge);border-radius:3px;background:linear-gradient(90deg,var(--hover) 50%,transparent 50%) 100% 0/200% 100%;color:var(--ink);font-weight:600;cursor:pointer;transition:background-position .3s steps(9),transform .12s,border-color .2s}
+button:hover{background-position:0 0;border-color:var(--accent-2)}button:active{transform:scale(.97)}
+button.main{background:linear-gradient(90deg,var(--ground) 50%,var(--accent) 50%) 100% 0/200% 100%;border-color:var(--accent);color:var(--on-accent)}button.main:hover{color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:18px}
+header b{font-weight:900;font-stretch:125%;font-size:20px}
+section{padding-block:clamp(30px,5vw,58px);display:grid;gap:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text]{flex:1 1 260px;min-height:48px;padding:0 14px;border:2px solid var(--edge);border-radius:3px;background:var(--deep);color:var(--ink);font:500 18px "Hubot Sans",sans-serif;transition:border-color .2s}
+input[type=text]:hover{border-color:var(--accent-2)}
+input[type=range]{accent-color:var(--accent);width:150px}
+
+.tool{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(22px,4vw,48px);align-items:start}
+#text{min-height:260px;padding:20px 22px;border:2px solid var(--edge);border-radius:4px;background:var(--deep);font-size:clamp(19px,1.7vw,22px);line-height:1.75;white-space:pre-wrap;overflow-wrap:break-word}
+#text [role=button]{cursor:pointer;border-radius:3px;padding-block:2px;transition:background-color .25s,color .25s,box-shadow .2s}
+#text .given{color:var(--soft)}
+#text [role=button]:hover{box-shadow:inset 0 -3px var(--accent-2)}
+#text [aria-pressed=true]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+#text [role=button]:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+#tries button{min-height:38px;padding:0 12px;font-size:15px}
+.look{position:sticky;top:16px;display:grid;gap:22px;padding:20px 22px;border-radius:4px;background:var(--panel)}
+.look h2{font-size:22px;font-stretch:112%}
+.bars{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.bars li{position:relative;display:flex;justify-content:space-between;gap:12px;padding:5px 10px;border-radius:2px;background:var(--deep);font-variant-numeric:tabular-nums;overflow:hidden}
+.bars li::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--bar);transition:width .35s cubic-bezier(.2,.7,.2,1)}
+.bars li.hit::before{background:var(--bar-hi)}
+.bars li>*{position:relative}
+.bars b{font-weight:600}
+#heads{display:grid;grid-template-columns:auto repeat(4,minmax(0,52px));gap:4px;align-items:center;justify-content:start}
+#heads button{min-height:34px;padding:0;font-size:14px;font-weight:600}
+#heads button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#heads span{font-size:14px;color:var(--soft);padding-right:6px}
+#heads .all{grid-column:1/-1;justify-self:start;padding:0 14px}
+
+.big{display:grid;gap:12px}
+.big div{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr) 60px;gap:14px;align-items:center}
+.big span:nth-child(2){height:30px;border-radius:2px;background:var(--deep)}
+.big span span{display:block;height:100%;border-radius:2px}
+.big b{font-size:20px;font-variant-numeric:tabular-nums}
+#grid{display:grid;grid-template-columns:auto repeat(4,minmax(0,150px));gap:6px;align-items:stretch}
+#grid>span{font-size:14px;color:var(--soft);align-self:center;padding-right:6px}
+#grid div{padding:10px 12px;border-radius:3px;min-height:76px;display:grid;align-content:space-between;font-size:14px;line-height:1.35}
+#grid div b{font-size:19px;font-variant-numeric:tabular-nums}
+@media (max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.look{position:static}.big div{grid-template-columns:minmax(0,1fr) 56px;gap:4px 12px}.big span:nth-child(2){grid-row:2;grid-column:1/3;height:22px}#grid{grid-template-columns:auto repeat(4,minmax(0,1fr))}#grid div{padding:8px;min-height:64px;font-size:12.5px}#grid div b{font-size:16px}}
+</style>
+</head>
+<body>
+<header><b>GPT X-Ray</b><a id="home" href="https://github.com/Abdul-Hasyb" target="_blank" rel="noopener">Abdul Haseeb</a></header>
+<main>
+<section>
+<h1>A small GPT you can look inside</h1>
+<p>It learned to write from 65 old children's books. Give it the start of a story, then pick any word to see how it chose it.</p>
+<div class="tool">
+<div style="display:grid;gap:14px">
+<div class="row"><input type="text" id="prompt" aria-label="Start of the story" maxlength="160" value="Once upon a time there was a"><button class="main" id="go">Write</button></div>
+<div class="row" id="tries"></div>
+<div id="text" aria-live="polite"><small id="state">Loading the model, about 2 MB</small></div>
+<div class="row"><label for="temp">Temperature</label><input type="range" id="temp" min="0.2" max="1.5" step="0.1" value="0.8"><output id="tv" for="temp">0.8</output><small style="flex-basis:100%">Low keeps to the safest words. High takes more chances.</small></div>
+</div>
+<aside class="look" aria-live="polite">
+<h2 id="what">Pick any word in the story</h2>
+<div><h3>What it expected here</h3><ol class="bars" id="odds"></ol></div>
+<div><h3>Where it looked</h3><div id="heads"></div><small style="margin-top:10px" id="looknote">Words in the story light up by how much attention they got. Pick one head, or all 16 together.</small></div>
+<div><h3>Its guess after each layer</h3><ol class="bars" id="lens"></ol></div>
+</aside>
+</div>
+</section>
+
+<section>
+<h2 id="score">How good is it?</h2>
+<p id="scorenote">Scored on stories it never saw during training. The number says how many words it is torn between, on average, when it guesses the next one. Lower is better.</p>
+<div class="big" id="bars"></div>
+</section>
+
+<section>
+<h2>What each attention head does</h2>
+<p>Each layer has four heads, and each head decides which earlier words to look at. Below is where every head looks most, and how much worse the model gets when that head is switched off.</p>
+<div id="grid"></div>
+</section>
+
+<section>
+<h2>How it works</h2>
+<p><b>It reads in pieces.</b> A tokenizer, written from scratch, learned 1,024 word pieces from the books. Common words are one piece; rare ones are split, so "Scarecrow" might be "Scare" and "crow".</p>
+<p><b>Four layers of attention.</b> Every piece looks back at the ones before it, then passes through a small network. Same design as today's large models, about a millionth of the size: 1.37 million weights.</p>
+<p><b>Trained from scratch on one processor core.</b> No graphics card and no borrowed weights. It saw 18 million pieces of text during training.</p>
+<p><b>It runs in your browser.</b> The page re-does every sum in plain JavaScript and keeps what each head looked at, so nothing is hidden and nothing is sent anywhere.</p>
+<small id="credit">Books from Project Gutenberg, which are free to use in the United States. Paragraphs with old racial slurs were taken out before training.</small>
+</section>
+</main>
+<script src="gpt-xray.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const LOOK=getComputedStyle(document.documentElement),hexRgb=h=>[1,3,5].map(i=>parseInt(h.trim().slice(i,i+2),16)),STOPS=LOOK.getPropertyValue('--scale').split(',').map(hexRgb),ACC=hexRgb(LOOK.getPropertyValue('--accent')).join(','),INK=LOOK.getPropertyValue('--ink').trim(),inkOn=c=>{const [r,g,b]=c.match(/\d+/g).map(Number);return .2126*r+.7152*g+.0722*b>128?'#000':'#fff'};
+const viridis=v=>{v=Math.min(.9999,Math.max(0,v))*9;const i=v|0;return`rgb(${STOPS[i].map((x,k)=>Math.round(x+(STOPS[i+1][k]-x)*(v-i)))})`};
+const named=t=>({',':'a comma','.':'a full stop','\n':'a new line'})[t]||`"${shown(t)}"`;
+const shown=t=>t=='\n'?'a new line':t[0]==' '?t.slice(1):/^[a-z]/i.test(t)?'…'+t:t,pct=p=>p<.005?'<1%':Math.round(p*100)+'%';
+const TRIES=['Once upon a time there was a','The old king had three sons. The youngest','Dorothy looked at the Scarecrow and said','"Who are you?" asked the little'];
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+let m,toks=[],info=[],given=0,pick=-1,head=-1,run=0,seed=1;
+const dice=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+$('#tries').append(...TRIES.map(t=>{const b=el('button',{textContent:t});b.onclick=()=>{$('#prompt').value=t;write()};return b}));
+$('#temp').oninput=()=>$('#tv').value=$('#temp').value;
+const heads=$('#heads'),all=el('button',{className:'all',textContent:'All 16 heads'});all.onclick=()=>{head=-1;show()};heads.append(all,el('span'));
+for(let h=0;h<4;h++)heads.append(el('span',{textContent:'Head '+(h+1),style:'padding:0;text-align:center'}));
+for(let l=0;l<4;l++){heads.append(el('span',{textContent:'Layer '+(l+1)}));for(let h=0;h<4;h++){const b=el('button',{textContent:`${l+1}.${h+1}`,title:`Layer ${l+1}, head ${h+1}`});b.onclick=()=>{head=l*4+h;show()};heads.append(b)}}
+
+function add(id){
+  toks.push(id);info.push(m.feed(id));const i=toks.length-1,t=m.tok.pieces[id],lead=t[0]==' '&&t.length>1,s=el('span',{textContent:lead?t.slice(1):t,className:i<given?'given':'',tabIndex:0});
+  s.setAttribute('role','button');s.onclick=()=>{pick=i;show()};s.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick=i;show()}};
+  $('#text').append(...(lead?[' ',s]:[s]));
+}
+async function write(){
+  if(!m)return;const me=++run,temp=+$('#temp').value,draw=dice(seed++);
+  m.clear();toks=[];info=[];$('#text').replaceChildren();
+  const start=m.tok.encode($('#prompt').value.replace(/[‘’]/g,"'").replace(/[“”]/g,'"')).slice(-40);
+  if(!start.length)start.push(...m.tok.encode('Once'));
+  given=start.length;start.forEach(add);pick=given;
+  while(toks.length<Math.min(128,given+80)){
+    add(TinyGPT.pick(TinyGPT.chances(info.at(-1).scores,temp),40,draw));
+    if(!quiet.matches){show();await new Promise(r=>setTimeout(r,30));if(me!=run)return}
+  }
+  show();
+}
+function show(){
+  const bs=[...$('#text').querySelectorAll('[role=button]')];
+  bs.forEach((b,i)=>{b.setAttribute('aria-pressed',i==pick);b.style.background='';b.style.color=''});
+  [...heads.querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i==head+1));
+  const j=pick;if(j<1||j>=toks.length){$('#what').textContent='Pick any word in the story';return}
+  const src=info[j-1],p=TinyGPT.chances(src.scores),top=TinyGPT.best(p,8),word=m.tok.pieces[toks[j]];
+  $('#what').textContent=j<given?`You typed ${named(word)}. This is what it expected there.`:`It wrote ${named(word)}, drawn from these odds.`;
+  const row=(t,v,hit)=>{const li=el('li',{className:hit?'hit':''},el('b',{textContent:shown(t)}),el('span',{textContent:pct(v)}));li.style.setProperty('--p',v*100+'%');return li};
+  $('#odds').replaceChildren(...top.map(i=>row(m.tok.pieces[i],p[i],i==toks[j])),...(top.includes(toks[j])?[]:[row(word,p[toks[j]],true)]));
+  $('#lens').replaceChildren(...src.lens.map((s,l)=>{const q=TinyGPT.chances(s),b=TinyGPT.best(q,1)[0],li=row(m.tok.pieces[b],q[b],b==toks[j]);li.firstChild.textContent=`Layer ${l+1}: ${shown(m.tok.pieces[b])}`;return li}));
+  const w=new Float32Array(j);
+  for(let l=0;l<4;l++)for(let h=0;h<4;h++)if(head<0||head==l*4+h){const a=src.looks[l][h];for(let k=0;k<j;k++)w[k]+=a[k]}
+  let most=0;for(const v of w)most=Math.max(most,v);
+  for(let k=0;k<j;k++){const v=w[k]/most;if(v>.06){const c=viridis(v);bs[k].style.background=c;bs[k].style.color=inkOn(c)}}
+  $('#looknote').textContent=head<0?'Words in the story light up by how much attention they got from all 16 heads together. Pick one head to see it alone.':`Layer ${(head>>2)+1}, head ${head%4+1}: brighter words got more of its attention when it chose ${named(word)}.`;
+}
+function results(r){
+  const rows=[['Counting single words',r.counting.single],['Counting pairs of words',r.counting.pairs],['Counting runs of three',r.counting.triples],['Counting runs of four',r.counting.fours],['GPT X-Ray',r.web_weights]],most=Math.max(...rows.map(x=>x[1]));
+  $('#bars').replaceChildren(...rows.map(([t,v],i)=>el('div',{},el('span',{textContent:t}),el('span',{},el('span',{style:`width:${v/most*100}%;background:${i==4?'var(--accent)':viridis(.15+i*.17)}`})),el('b',{textContent:v.toFixed(1)}))));
+  $('#score').textContent=`It is torn between ${Math.round(r.web_weights)} words. Counting is torn between ${Math.round(r.counting.fours)}.`;
+  $('#scorenote').textContent=`Scored on ${r.tokens.toLocaleString('en')} pieces of text from stories it never saw. The number is how many words it is torn between, on average, when it guesses the next one. Lower is better. Counting looks up how often each word followed the same few words in the books.`;
+  const g=$('#grid'),base=r.web_weights,worst=Math.max(...r.heads.map(h=>h.without/base-1));
+  g.replaceChildren(el('span'),...[1,2,3,4].map(h=>el('span',{textContent:'Head '+h,style:'padding:0'})));
+  r.heads.forEach((h,i)=>{
+    if(i%4==0)g.append(el('span',{textContent:'Layer '+h.layer}));
+    const kinds=[['the word itself',h.itself],['the word just before',h.one_back],['2 to 5 words back',h.two_to_five_back],['what followed this word last time',h.after_earlier_copies]],k=kinds.reduce((a,b)=>b[1]>a[1]?b:a),hurt=h.without/base-1,v=Math.max(0,hurt)/worst;
+    g.append(el('div',{style:`background:${viridis(.08+.92*v)};color:${inkOn(viridis(.08+.92*v))}`,title:`Without it the model is torn between ${h.without.toFixed(1)} words instead of ${base.toFixed(1)}.`},el('span',{textContent:`Looks at ${k[0]}`}),el('b',{textContent:(hurt<0?'':'+')+(hurt*100).toFixed(1)+'%'})));
+  });
+  g.after(el('small',{textContent:'The percentage is how much more unsure the model gets without that head. Brighter squares matter more.'}));
+}
+fetch('results.json').then(r=>r.json()).then(results).catch(()=>{});
+fetch('model.json').then(r=>r.json()).then(f=>{m=new TinyGPT(f);$('#go').onclick=write;$('#prompt').onkeydown=e=>{if(e.key=='Enter')write()};write()}).catch(()=>$('#state').textContent="The model didn't load. Reload the page to try again.");
+}
+</script>
+<style id="big-screens">
+/* large screens: every pixel size grows by --z */
+@media (min-width:2300px) and (min-height:1200px){:root{--z:1.3}}
+@media (min-width:3000px) and (min-height:1650px){:root{--z:1.65}}
+@media (min-width:3600px) and (min-height:1950px){:root{--z:2}}
+@media (min-width:2300px) and (min-height:1200px){
+body{font:400 calc(17px*var(--z))/1.55 "Hubot Sans",system-ui,sans-serif}
+main,header,footer{padding-inline:max(5vw,calc(20px*var(--z)),calc(50vw - calc(600px*var(--z))))}
+h1{font-size:clamp(calc(30px*var(--z)),4vw,calc(50px*var(--z)))}
+h2{font-size:clamp(calc(25px*var(--z)),2.6vw,calc(34px*var(--z)))}
+h3{margin:0 0 calc(10px*var(--z));font-size:calc(17px*var(--z))}
+a{text-underline-offset:calc(4px*var(--z))}
+small{font-size:calc(14.5px*var(--z))}
+button{min-height:calc(44px*var(--z));padding:0 calc(16px*var(--z));border:calc(2px*var(--z)) solid var(--edge);border-radius:calc(3px*var(--z))}
+:focus-visible{outline:calc(3px*var(--z)) solid var(--accent);outline-offset:calc(3px*var(--z))}
+header{gap:calc(16px*var(--z));padding-block:calc(18px*var(--z))}
+header b{font-size:calc(20px*var(--z))}
+section{padding-block:clamp(calc(30px*var(--z)),5vw,calc(58px*var(--z)));gap:calc(18px*var(--z))}
+.row{gap:calc(10px*var(--z))}
+input[type=text]{flex:1 1 calc(260px*var(--z));min-height:calc(48px*var(--z));padding:0 calc(14px*var(--z));border:calc(2px*var(--z)) solid var(--edge);border-radius:calc(3px*var(--z));font:500 calc(18px*var(--z)) "Hubot Sans",sans-serif}
+input[type=range]{width:calc(150px*var(--z))}
+.tool{gap:clamp(calc(22px*var(--z)),4vw,calc(48px*var(--z)))}
+#text{min-height:calc(260px*var(--z));padding:calc(20px*var(--z)) calc(22px*var(--z));border:calc(2px*var(--z)) solid var(--edge);border-radius:calc(4px*var(--z));font-size:clamp(calc(19px*var(--z)),1.7vw,calc(22px*var(--z)))}
+#text [role=button]{border-radius:calc(3px*var(--z));padding-block:calc(2px*var(--z))}
+#text [role=button]:hover{box-shadow:inset 0 calc(-3px*var(--z)) var(--accent-2)}
+#text [role=button]:focus-visible{outline:calc(3px*var(--z)) solid var(--accent);outline-offset:calc(1px*var(--z))}
+#tries button{min-height:calc(38px*var(--z));padding:0 calc(12px*var(--z));font-size:calc(15px*var(--z))}
+.look{top:calc(16px*var(--z));gap:calc(22px*var(--z));padding:calc(20px*var(--z)) calc(22px*var(--z));border-radius:calc(4px*var(--z))}
+.look h2{font-size:calc(22px*var(--z))}
+.bars{gap:calc(6px*var(--z))}
+.bars li{gap:calc(12px*var(--z));padding:calc(5px*var(--z)) calc(10px*var(--z));border-radius:calc(2px*var(--z))}
+#heads{grid-template-columns:auto repeat(4,minmax(0,calc(52px*var(--z))));gap:calc(4px*var(--z))}
+#heads button{min-height:calc(34px*var(--z));font-size:calc(14px*var(--z))}
+#heads span{font-size:calc(14px*var(--z));padding-right:calc(6px*var(--z))}
+#heads .all{padding:0 calc(14px*var(--z))}
+.big{gap:calc(12px*var(--z))}
+.big div{grid-template-columns:minmax(0,calc(290px*var(--z))) minmax(0,1fr) calc(60px*var(--z));gap:calc(14px*var(--z))}
+.big span:nth-child(2){height:calc(30px*var(--z));border-radius:calc(2px*var(--z))}
+.big span span{border-radius:calc(2px*var(--z))}
+.big b{font-size:calc(20px*var(--z))}
+#grid{grid-template-columns:auto repeat(4,minmax(0,calc(150px*var(--z))));gap:calc(6px*var(--z))}
+#grid>span{font-size:calc(14px*var(--z));padding-right:calc(6px*var(--z))}
+#grid div{padding:calc(10px*var(--z)) calc(12px*var(--z));border-radius:calc(3px*var(--z));min-height:calc(76px*var(--z));font-size:calc(14px*var(--z))}
+#grid div b{font-size:calc(19px*var(--z))}
+}
+</style>
+</body>
+</html>
