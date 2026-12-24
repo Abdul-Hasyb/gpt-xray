@@ -2,6 +2,8 @@
 
 A small GPT trained from scratch on 65 old children's books, and a web page that shows what happens inside it as it writes. Pick any word in its story to see the odds it gave each next word, where each attention head looked, and its guess after each layer.
 
+**Live demo:** https://abdul-hasyb.github.io/ai-portfolio/gpt-xray/
+
 **How it was built, step by step:** [docs/HOW-IT-WAS-BUILT.md](docs/HOW-IT-WAS-BUILT.md)
 
 ## How good it is
